@@ -67,8 +67,8 @@ let gameState = {
     combo: 0,
     comboMultiplier: 1,
     comboTimer: 0,
-    speed: 2,
-    baseSpeed: 2,
+    speed: 1,
+    baseSpeed: 1,
     distance: 0,
     nextWaveScore: 500,
     boostActive: false
@@ -92,6 +92,9 @@ let particles = [];
 
 // Audio context
 let audioCtx = null;
+
+// Boost key tracking (for keyboard and touch)
+let activeBoostKeys = new Set();
 
 // Initialize audio
 function initAudio() {
@@ -164,8 +167,8 @@ function resetGame() {
         combo: 0,
         comboMultiplier: 1,
         comboTimer: 0,
-        speed: 2,
-        baseSpeed: 2,
+        speed: 1,
+        baseSpeed: 1,
         distance: 0,
         nextWaveScore: 500,
         boostActive: false
@@ -542,6 +545,7 @@ function activateBoost() {
 // Release boost
 function releaseBoost() {
     gameState.boostActive = false;
+    gameState.speed = gameState.baseSpeed;
 }
 
 // Toggle pause
@@ -588,7 +592,11 @@ document.addEventListener('keydown', (e) => {
             break;
         case 'ArrowUp':
         case 'KeyW':
-            activateBoost();
+            // Add key to active set and activate boost only if this is the first key
+            if (activeBoostKeys.size === 0) {
+                activateBoost();
+            }
+            activeBoostKeys.add(e.code);
             break;
         case 'Space':
             togglePause();
@@ -598,7 +606,11 @@ document.addEventListener('keydown', (e) => {
 
 document.addEventListener('keyup', (e) => {
     if (e.code === 'ArrowUp' || e.code === 'KeyW') {
-        releaseBoost();
+        activeBoostKeys.delete(e.code);
+        // Release boost only when all boost keys are released
+        if (activeBoostKeys.size === 0) {
+            releaseBoost();
+        }
     }
 });
 
@@ -611,9 +623,7 @@ document.getElementById('btnRight').addEventListener('click', () => {
     if (gameState.running) moveRight();
 });
 
-document.getElementById('btnUp').addEventListener('click', () => {
-    if (gameState.running) activateBoost();
-});
+// btnUp uses touchstart/touchend for proper boost control (see touch controls section below)
 
 document.getElementById('btnDown').addEventListener('click', () => {
     // Arrow down does nothing
@@ -644,15 +654,40 @@ buttons.forEach(id => {
         btn.classList.add('pressed');
         if (id === 'btnStart') startGame();
         else if (id === 'btnSelect') togglePause();
+        else if (id === 'btnLeft' && gameState.running) moveLeft();
+        else if (id === 'btnRight' && gameState.running) moveRight();
         else if (id === 'btnA' && gameState.running) moveLeft();
         else if (id === 'btnB' && gameState.running) moveRight();
-        else if (id === 'btnUp' && gameState.running) activateBoost();
+        else if (id === 'btnUp' && gameState.running) {
+            // Add touch identifier to active set and activate boost only if this is the first touch
+            if (activeBoostKeys.size === 0) {
+                activateBoost();
+            }
+            activeBoostKeys.add('touch-' + id);
+        }
         // btnDown does nothing
     });
     btn.addEventListener('touchend', (e) => {
         e.preventDefault();
         btn.classList.remove('pressed');
-        if (id === 'btnUp') releaseBoost();
+        if (id === 'btnUp') {
+            activeBoostKeys.delete('touch-' + id);
+            // Release boost only when all boost keys are released
+            if (activeBoostKeys.size === 0) {
+                releaseBoost();
+            }
+        }
+    });
+    btn.addEventListener('touchcancel', (e) => {
+        e.preventDefault();
+        btn.classList.remove('pressed');
+        if (id === 'btnUp') {
+            activeBoostKeys.delete('touch-' + id);
+            // Release boost only when all boost keys are released
+            if (activeBoostKeys.size === 0) {
+                releaseBoost();
+            }
+        }
     });
 });
 
