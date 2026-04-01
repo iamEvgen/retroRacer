@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Racer - Game Boy Style</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-wrapper">
+        <div class="console-container">
+            <!-- Корпус консоли -->
+            <div class="console-body">
+                <!-- Экран -->
+                <div class="screen-bezel">
+                    <div class="screen-container">
+                        <canvas id="gameCanvas" width="300" height="400"></canvas>
+                        <div class="screen-overlay"></div>
+                    </div>
+                </div>
+
+                <!-- Логотип -->
+                <div class="console-logo">RETRO RACER</div>
+
+                <!-- Кнопки управления -->
+                <div class="controls">
+                    <!-- D-Pad -->
+                    <div class="d-pad">
+                        <button class="d-btn up" id="btnUp">▲</button>
+                        <button class="d-btn left" id="btnLeft">◀</button>
+                        <button class="d-btn right" id="btnRight">▶</button>
+                        <button class="d-btn down" id="btnDown">▼</button>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="action-buttons">
+                        <button class="action-btn a-btn" id="btnA">A</button>
+                        <button class="action-btn b-btn" id="btnB">B</button>
+                    </div>
+                </div>
+
+                <!-- Start/Select -->
+                <div class="system-buttons">
+                    <button class="system-btn" id="btnSelect">SELECT</button>
+                    <button class="system-btn" id="btnStart">START</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
